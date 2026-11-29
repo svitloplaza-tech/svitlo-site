@@ -51,7 +51,7 @@ export default function Header() {
     <>
     <header>
       <div className="wrap">
-        <Link className="logo" href="/" aria-label="Svitlo Plaza — на головну"><img src={LOGO} alt="Svitlo Plaza" /></Link>
+        <Link className="logo" href="/" aria-label="Svitlo Plaza — на головну" onClick={(e) => { if (path === "/") { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); } }}><img src={LOGO} alt="Svitlo Plaza" /></Link>
         <nav className="main" aria-label="Головне меню">
           {NAV.map((l) => (
             <Link key={l.href} href={l.href} aria-current={path?.startsWith(l.href) ? "page" : undefined}>{l.label}</Link>
