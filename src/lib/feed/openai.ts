@@ -21,6 +21,28 @@ export const FEED_TEST_SKUS = [
 ];
 export const FEED_SELECTION: { skus: string[] } = { skus: FEED_TEST_SKUS };
 
+/** Робочий етап фіда. Змінюється ЛИШЕ з погодження власника (явне збільшення обсягу). */
+export const FEED_STAGE = 1;
+/** Етап для попереднього перегляду /openai-feed-preview.csv (не підключений у Business Hub). */
+export const PREVIEW_STAGE = 2;
+/** Максимум рядків на етапі: 1 — 30 тестових; 2 — +172 позиції постачальника в наявності; далі — за пріоритетом. */
+export const STAGE_MAX: Record<number, number> = { 1: 30, 2: 202, 3: 500, 4: 1500, 5: 100000, 6: 100000 };
+/** Етап 2: відібрані позиції постачальника в наявності (одна на модель, найповніші характеристики). */
+export const STAGE2_SKUS = ["SP-L1136", "SP-L1008-60-BR", "SP-L233.3", "SP-L102.5-160x50-GDWT", "SP-L145.3-CH", "SP-L279.3-10", "SP-L145.4-CH", "SP-L145.2-60-CH", "SP-L279-8", "SP-L330.2-12", "SP-L330-10", "SP-L102.3-120x50-GDWT", "SP-L917-120", "SP-L273.2-80", "SP-L102.4-105-GDWT", "SP-L276-RDGD", "SP-L829-118x91-WTWT", "SP-L828-100-BK", "SP-L787-80", "SP-L234.4-RDGD", "SP-L276.2-RDGD", "SP-L273-120", "SP-L108-60-CHCL", "SP-L276.3-RDGD", "SP-L204-CF", "SP-L780-150", "SP-L102-100-CHWT", "SP-L151.6", "SP-L139.3-10-BKWT", "SP-L102.2-60-CHWT", "SP-L204.3-50-CF", "SP-L145-85x5-CH", "SP-L199.3-GD", "SP-L199-80-GD", "SP-L783-80", "SP-L234.2-RDGD", "SP-L199.2-GD", "SP-L204.2-CF", "SP-L142-60", "SP-L105.2-55x193-BKWT", "SP-L200-48-BKWD", "SP-L1007-150-BK", "SP-L856-10x8-GD", "SP-L135.4-80x60-BK", "SP-L136.3-80x60-GD", "SP-L226-60-GD", "SP-L101.5-60-BR", "SP-L280.3-GD", "SP-L943-120-BK", "SP-L821-6-GD", "SP-L197.4-CF", "SP-L176.2-39", "SP-L222-80-BK", "SP-L176.3-39", "SP-L104.15-80", "SP-L285.2-BK", "SP-L158-60", "SP-L285-60-BK", "SP-L206-60-BR", "SP-L217.2-80-BR", "SP-P1297-2", "SP-P142.2-40", "SP-P1314-40-BK", "SP-P1226-80-WT", "SP-P176-40", "SP-P1236-28-BKRD", "SP-P460.2-1-BR", "SP-P1263-3-BR", "SP-P176.2-40", "SP-P1326-2-BKGR", "SP-P459-10x20-BR", "SP-P1260-1-WT", "SP-P492.2-BK", "SP-P453.3-90-BK", "SP-P188.4-BK", "SP-P1356-22x4", "SP-P1409", "SP-P453.2-90-BK", "SP-P142-60", "SP-P492-BK", "SP-P188.2-BK", "SP-P188-BK", "SP-P464.2-10-GD", "SP-P1332-60-BK", "SP-P1335-10x10", "SP-P348-1", "SP-P1311-BK", "SP-P1240-2-BR", "SP-P1265-6x36-BR", "SP-P278-40-WT", "SP-P459.2-6x30", "SP-P1258-22", "SP-P479-3", "SP-P480-3-BK", "SP-P477.3-BK", "SP-P1294-1-GD", "SP-P1340-1-BK", "SP-P497.2-BK", "SP-P1331-1-GYBK", "SP-P460-3-WT", "SP-W1438", "SP-W1453-68-BR", "SP-W102.2-28x30-GDWT", "SP-W102-30x30-GDWT", "SP-W1466-2-BK", "SP-W1468-80-BK", "SP-W516.3-2-BK", "SP-W516.2-2-BK", "SP-W516-2-BK", "SP-W1540", "SP-W536.2-2-BK", "SP-W536-2-BK", "SP-W1475-1-BK", "SP-W1565-60-BK", "SP-W1452-2-BK", "SP-W540.2-2-WT", "SP-W540-2-WT", "SP-W175.2-BK", "SP-W514-30", "SP-W1446-15-BK", "SP-W1497-8-WT", "SP-W1524-GD", "SP-W1480-42", "SP-W1462-1-BKWT", "SP-W508.2-60-BR", "SP-W526.2-2-BR", "SP-W526-2-WT", "SP-W514.2-30", "SP-W1580-1", "SP-W1602-BK", "SP-W226-GD", "SP-W1601-BK", "SP-W1439-2", "SP-W533-40-GD", "SP-W528-2-WT", "SP-C1156-53", "SP-C443.2", "SP-C443", "SP-C302-WT", "SP-C167-58-BK", "SP-C200-58-WTWD", "SP-C170-50-WTWD", "SP-C1163-25-WT", "SP-C150-50-BK", "SP-C130-62-BKWD", "SP-C438.2-45", "SP-C438-60", "SP-C1162-3", "SP-C1173-50-WT", "SP-C254-GR", "SP-O674.6", "SP-O752.2", "SP-O752", "SP-O1950", "SP-O726", "SP-O707-WT-3000", "SP-O1850-BK", "SP-O1849-WT", "SP-O1871", "SP-O689", "SP-O706.2-4-BR", "SP-O714.2-10", "SP-T561", "SP-T1645-6", "SP-T1635", "SP-T479", "SP-T111-46", "SP-T1640-15x15-GD", "SP-F1674-BK", "SP-F1673-1-CH", "SP-F110-150-BKTX", "SP-F101-150-BK"];
+
+/** Позиції зовнішнього джерела зі знімка R2 (state/feed-state.json): фото на нашому домені й час підтвердження наявності. */
+export type ExtItem = { p: number; img: string; extra: string[]; stock_at: string };
+export const STOCK_MAX_AGE_H = 48;
+
+/** Які SKU потрапляють у фід на етапі stage. ext — придатні позиції джерела (уже з підтвердженими правами, фото і свіжою наявністю). */
+export function stageSkus(stage: number, ext: Record<string, ExtItem>): string[] {
+  const base = [...FEED_TEST_SKUS];
+  if (stage <= 1) return base;
+  const max = STAGE_MAX[stage] ?? STAGE_MAX[1];
+  const pool = stage === 2 ? STAGE2_SKUS.filter((s) => ext[s]) : Object.keys(ext).sort((a, b) => ext[a].p - ext[b].p || a.localeCompare(b));
+  return [...base, ...pool].slice(0, max);
+}
+
 export const BRAND_UNBRANDED = "Без бренду";
 const SELLER = "Svitlo Plaza";
 const KIND: Record<string, string> = { L: "Люстри", P: "Підвісні світильники", W: "Бра", C: "Стельові світильники", T: "Настільні лампи", F: "Торшери", O: "Вуличні світильники" };
@@ -76,9 +98,14 @@ function availabilityOf(v: FVariant): string {
   return "unknown";
 }
 
-function buildRow(m: FModel, v: FVariant, all: FVariant[], s: DSeries): FeedRow | null {
+function buildRow(m: FModel, v: FVariant, all: FVariant[], s: DSeries, ext?: ExtItem): FeedRow | null {
   if (!(typeof v.price === "number" && v.price > 0)) return null;
-  const img = pickImages(m, v, all);
+  if (ext) {
+    // джерело: «в наявності» лише якщо так і є в каталозі та підтверджено не пізніше ніж 48 год тому
+    const age = (Date.now() - Date.parse(ext.stock_at)) / 36e5;
+    if (!(v.in_stock && v.availability === "В наявності" && age >= 0 && age <= STOCK_MAX_AGE_H)) return null;
+  }
+  const img = ext ? { main: SITE + ext.img, extra: ext.extra.slice(0, MAX_ADDITIONAL).map((p) => SITE + p) } : pickImages(m, v, all);
   if (!img.main) return null; // немає достовірного головного фото в JPEG — пропозицію не формуємо
   const F = facts(m, [v]);
   const parts = [v.size, v.color].map((x) => (x ?? "").trim()).filter(Boolean);
@@ -89,7 +116,7 @@ function buildRow(m: FModel, v: FVariant, all: FVariant[], s: DSeries): FeedRow 
   try { body = describeModel(m, all, s).body.join(" "); } catch { /* опис не обов'язковий */ }
   const avail = availabilityOf(v);
   const variantLine = parts.length ? `Цей варіант: ${[v.size && `розмір ${v.size}`, v.color && `колір ${v.color}`, v.temp && `колірна температура ${v.temp}`].filter(Boolean).join(", ")}.` : "";
-  const order = avail === "backorder" ? "Товар під замовлення: строк поставки від 4 до 45 днів." : "";
+  const order = avail === "backorder" ? "Товар під замовлення: строк поставки від 4 до 45 днів." : ext ? "Є в наявності на складі в Україні." : "";
   const seller = "Продавець — Svitlo Plaza, шоурум освітлення в Черкасах (вул. Кривалівська, 38).";
   const description = cut(clean([body || m.description || m.title, variantLine, order, seller].filter(Boolean).join(" ")), 5000);
   const priced = all.filter((x) => typeof x.price === "number" && (x.price as number) > 0);
@@ -121,7 +148,7 @@ function buildRow(m: FModel, v: FVariant, all: FVariant[], s: DSeries): FeedRow 
 const REQUIRED: (keyof FeedRow)[] = ["item_id", "title", "description", "url", "brand", "seller_name", "image_url", "availability", "price", "target_countries", "store_country"];
 
 /** Рядки фіда з перевірками; дублікати item_id і неповні рядки відкидаються. */
-export function buildFeed(models: FModel[], variants: FVariant[], series: NonNullable<DSeries>[], skus: string[] | null): FeedRow[] {
+export function buildFeed(models: FModel[], variants: FVariant[], series: NonNullable<DSeries>[], skus: string[] | null, ext: Record<string, ExtItem> = {}): FeedRow[] {
   const M = new Map(models.map((m) => [m.code, m]));
   const S = new Map(series.map((s) => [s.id, s]));
   const V = new Map<string, FVariant[]>();
@@ -133,7 +160,7 @@ export function buildFeed(models: FModel[], variants: FVariant[], series: NonNul
     if (want && !want.has(v.sku)) continue;
     const m = M.get(v.model_code);
     if (!m || (m.seo as { no_feed?: boolean } | null)?.no_feed || seen.has(v.sku)) continue;
-    const row = buildRow(m, v, V.get(m.code) ?? [], (m.series_id ? S.get(m.series_id) : null) ?? null);
+    const row = buildRow(m, v, V.get(m.code) ?? [], (m.series_id ? S.get(m.series_id) : null) ?? null, ext[v.sku]);
     if (!row || REQUIRED.some((k) => !row[k])) continue;
     seen.add(v.sku);
     rows.push(row);
