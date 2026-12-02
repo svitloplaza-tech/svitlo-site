@@ -48,7 +48,8 @@ export default async function ProductPage({ params }: Props) {
         <ProductView model={d.model} variants={d.variants} />
         <section className="about"><h2>Опис</h2>{t.body.map((p, i) => <p key={i}>{p}</p>)}</section>
       </div>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
+      {/* без ціни розмітку Product не віддаємо: Google вимагає offers/review/aggregateRating */}
+      {prices.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />}
       {d.siblings.length > 0 && (
         <section className="more"><div className="wrap">
           <h2>Інші моделі <span className="mute">серії {seriesName}</span></h2>
