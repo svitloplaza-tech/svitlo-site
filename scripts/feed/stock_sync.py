@@ -24,14 +24,30 @@ from common import db, env, save_step
 SOURCE = env("FEED_SOURCE", required=True)
 DRY = env("DRY_RUN") == "1"
 LIMIT = int(env("SYNC_LIMIT") or 0)
+BUDGET_MIN = float(env("SYNC_BUDGET_MIN") or 55)  # після цього часу нові сторінки не читаємо; непрочитані лишаються як були
 # Права на фото джерела підтверджуються власником один раз для всього джерела (змінна GitHub SUPPLIER_PHOTO_RIGHTS=confirmed)
 RIGHTS = "confirmed" if env("SUPPLIER_PHOTO_RIGHTS") == "confirmed" else "pending"
 S = requests.Session()
 S.headers["User-Agent"] = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 
 
+DEADLINE = time.time() + BUDGET_MIN * 60
+STATS = {"done": 0, "throttled": 0}
+
+
 def read(row):
     sku, url = row
+    if time.time() > DEADLINE:
+        return sku, {"state": "skipped"}
+    try:
+        return _read(sku, url)
+    finally:
+        STATS["done"] += 1
+        if STATS["done"] % 250 == 0:
+            print(f"[progress] {STATS['done']} сторінок, обмежень частоти {STATS['throttled']}", flush=True)
+
+
+def _read(sku, url):
     for a in range(4):
         try:
             time.sleep(random.uniform(0.4, 1.0))
@@ -39,6 +55,7 @@ def read(row):
             if r.status_code == 404:
                 return sku, {"state": "removed"}
             if r.status_code in (429, 503):
+                STATS["throttled"] += 1
                 time.sleep(10 * (a + 1)); continue
             r.raise_for_status()
             st = re.search(r"var stocks = (\[.*?\]);", r.text, re.S)
@@ -56,26 +73,32 @@ def read(row):
 
 
 def main():
+    # 1) список позицій (з'єднання з базою не тримаємо відкритим під час читання сайту джерела)
     with db() as con, con.cursor() as cur:
         cur.execute("select v.sku, v.url_supplier, v.model_code, v.price, v.old_price, v.availability, v.in_stock "
                     "from variants v where v.is_active and v.supplier = %s and v.url_supplier is not null order by v.sku", (SOURCE,))
         rows = cur.fetchall()
-        if LIMIT:
-            rows = rows[:LIMIT]
-        cur_by = {r[0]: r for r in rows}
-        t0 = time.time()
-        with cf.ThreadPoolExecutor(3) as ex:
-            res = dict(ex.map(read, [(r[0], r[1]) for r in rows]))
-        errors = sum(1 for x in res.values() if x["state"] == "error")
-        summary = {"checked": len(res), "errors": errors, "minutes": round((time.time() - t0) / 60, 1),
-                   "appeared": 0, "disappeared": 0, "price_up": 0, "price_down": 0, "price_suspicious": 0, "removed": 0, "applied": False}
-        if not res or errors > 0.2 * len(res):
-            summary["stop"] = "помилок > 20 % — змін не внесено"
-            save_step("stock", summary); print(json.dumps(summary, ensure_ascii=False)); raise SystemExit(2)
-
+    if LIMIT:
+        rows = rows[:LIMIT]
+    cur_by = {r[0]: r for r in rows}
+    # 2) читання сторінок джерела
+    t0 = time.time()
+    with cf.ThreadPoolExecutor(3) as ex:
+        res = dict(ex.map(read, [(r[0], r[1]) for r in rows]))
+    skipped = sum(1 for x in res.values() if x["state"] == "skipped")
+    res = {k: x for k, x in res.items() if x["state"] != "skipped"}
+    errors = sum(1 for x in res.values() if x["state"] == "error")
+    summary = {"checked": len(res), "skipped_time": skipped, "throttled": STATS["throttled"], "errors": errors,
+               "minutes": round((time.time() - t0) / 60, 1), "appeared": 0, "disappeared": 0, "price_up": 0, "price_down": 0,
+               "price_suspicious": 0, "removed": 0, "applied": False}
+    if not res or errors > 0.2 * len(res):
+        summary["stop"] = "помилок > 20 % — змін не внесено"
+        save_step("stock", summary); print(json.dumps(summary, ensure_ascii=False)); raise SystemExit(2)
+    # 3) запис змін одним блоком
+    with db() as con, con.cursor() as cur:
         for sku, x in res.items():
-            sku_, _, model, price, old, avail, ins = cur_by[sku]
-            if x["state"] in ("error",):
+            _, _, model, price, old, avail, ins = cur_by[sku]
+            if x["state"] == "error":
                 continue
             if x["state"] == "removed":
                 summary["removed"] += 1
