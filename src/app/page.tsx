@@ -3,8 +3,17 @@ import { HOME_HTML } from "@/components/home/markup";
 import { cardPhoto, fmt, getKinds, getNew, getSeriesNames, getTotals } from "@/lib/catalog";
 import { db } from "@/lib/supabase";
 import type { Metadata } from "next";
+import { DESCRIPTION, HOME_LD, OG_IMAGE, ldJson } from "@/lib/schema";
 
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website", url: "https://www.svitloplaza.store/", siteName: "Svitlo Plaza", locale: "uk_UA",
+    title: "Svitlo Plaza — світильники для дому й бізнесу",
+    description: DESCRIPTION,
+    images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: "Svitlo Plaza — шоурум освітлення в Черкасах" }],
+  },
+};
 
 export const revalidate = 3600; // оновлення даних каталогу щогодини
 
@@ -36,5 +45,5 @@ export default async function Home() {
     .replace("{{S}}", String(t.series)).replace("{{SF}}", fmt(t.series))
     .replace("{{M}}", String(t.models)).replace("{{MF}}", fmt(t.models))
     .replace("{{V}}", String(t.variants)).replace("{{VF}}", fmt(t.variants));
-  return <main><HomeScenes html={html} /></main>;
+  return <main><HomeScenes html={html} /><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(HOME_LD) }} /></main>;
 }
