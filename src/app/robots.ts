@@ -8,6 +8,5 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
   return {
     rules: { userAgent: "*", allow: "/", disallow: ["/api/", "/ai-pereglyad", "/koshyk", "/zamovlennia", "/obrane", "/poshuk"] },
     sitemap: "https://www.svitloplaza.store/sitemap.xml",
-    host: "https://www.svitloplaza.store",
   };
 }
