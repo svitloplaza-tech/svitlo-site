@@ -10,6 +10,8 @@
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "svitlo-site" }],
   // кеш OpenNext (сторінки ISR + unstable_cache); id з'явиться після першого деплою (автостворення)
   "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV" }],
+  // фото й службові знімки фіда ChatGPT (приватний бакет; віддаються через /feed-img/h/…)
+  "r2_buckets": [{ "binding": "FEED_IMG", "bucket_name": "svitlo-feed-img" }],
   // Публічні змінні (не секрети). Секретний ключ Supabase додається в Cloudflare → Settings → Variables (Secret).
   "vars": {
     "NEXT_PUBLIC_SUPABASE_URL": "https://teidqxvftoihhwmubiyf.supabase.co",
