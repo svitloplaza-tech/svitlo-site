@@ -81,6 +81,7 @@ def upload():
 
 
 SQL_OUT = OUT.parent / "linef_update.sql"
+FEED_SQL_OUT = OUT.parent / "feed_review_update.sql"  # підтвердження наявності для фіда ChatGPT (feed_review), щодня
 UPDATE = """x as (select sku, case when qty>0 then 'В наявності' when exp then 'Очікується' else 'Немає в наявності' end a, qty>0 s, price from d),
 st as (update variants v set availability=x.a, in_stock=x.s, updated_at=now() from x
        where v.sku=x.sku and v.supplier='LineF' and (v.availability is distinct from x.a or v.in_stock<>x.s) returning x.a),
@@ -116,6 +117,7 @@ def sql():
     if not out or bad > 0.2 * len(out):
         sys.exit(f"СТОП: помилок {bad} з {len(out)} (>20%) — нічого не оновлювати")
     cur = current(); vals = []
+    write_feed_review(out, cur)
     for k, r in out.items():
         if "err" in r or k not in cur: continue
         c = cur[k]
@@ -128,6 +130,26 @@ def sql():
         SQL_OUT.write_text(""); print("змін немає — SQL не потрібен"); return
     SQL_OUT.write_text("with d(sku,qty,exp,price) as (values\n" + ",\n".join(vals) + "),\n" + UPDATE)
     print(f"позицій зі змінами: {len(vals)}; помилок сторінок: {bad}; SQL: {SQL_OUT} ({SQL_OUT.stat().st_size} байт)")
+
+
+FEED_UPSERT = """
+insert into feed_review (sku, model_code, source, priority, stock_state, stock_qty, stock_confirmed_at, updated_at)
+select d.sku, v.model_code, 'supplier', case when d.qty>0 then 1 else 4 end,
+       case when d.qty>0 then 'in_stock' when d.exp then 'expected' else 'out_of_stock' end, d.qty, now(), now()
+from d join variants v on v.sku=d.sku
+on conflict (sku) do update set stock_state=excluded.stock_state, stock_qty=excluded.stock_qty, priority=excluded.priority,
+  stock_confirmed_at=now(), updated_at=now();
+select count(*) filter (where stock_state='in_stock' and stock_confirmed_at > now() - interval '48 hours') fresh_in_stock,
+       max(stock_confirmed_at) last_confirmed from feed_review where source='supplier';
+"""
+
+
+def write_feed_review(out, cur):
+    """Для кожної успішно прочитаної сторінки — час підтвердження наявності (правило фіда: не старше 48 год)."""
+    vals = [f"('{k.replace(chr(39), chr(39)*2)}',{int(r['qty'])},{'true' if r['exp'] else 'false'})"
+            for k, r in out.items() if "err" not in r and k in cur]
+    FEED_SQL_OUT.write_text("with d(sku,qty,exp) as (values\n" + ",\n".join(vals) + ")\n" + FEED_UPSERT.strip().replace(";\nselect", ";\nselect", 1))
+    print(f"feed_review: {len(vals)} позицій → {FEED_SQL_OUT}")
 
 
 if __name__ == "__main__":

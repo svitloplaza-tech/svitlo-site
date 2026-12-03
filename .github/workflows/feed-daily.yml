@@ -1,12 +1,12 @@
 # Щоденне оновлення даних для фіда ChatGPT (openai-feed.csv).
-# Порядок: наявність і ціни → фото в R2 → знімок придатних позицій → контроль і звіт.
+# Порядок: (наявність — у щоденному завданні Claude) → фото в R2 → знімок придатних позицій → контроль і звіт.
 # Секрети — лише в Settings → Secrets and variables → Actions. Журнали публічного репозиторію відкриті,
 # тому скрипти пишуть у журнал тільки лічильники (без адрес, назв джерел і цін).
 name: feed-daily
 
 on:
   schedule:
-    - cron: "10 1 * * *" # щодня 01:10 UTC (03:10 Київ узимку)
+    - cron: "40 2 * * *" # щодня 02:40 UTC (04:40 Київ узимку) — після щоденної синхронізації наявності (03:47 Київ)
   workflow_dispatch:
     inputs:
       sync_limit:
@@ -49,8 +49,11 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install --quiet "psycopg[binary]" requests pillow boto3
+      # Наявність читає щоденне заплановане завдання Claude (сайт джерела гальмує запити з серверів GitHub).
+      # Увімкнути читання тут: змінна STOCK_SYNC_IN_ACTIONS = 1.
       - name: Наявність і ціни постачальника
         id: stock
+        if: vars.STOCK_SYNC_IN_ACTIONS == '1'
         continue-on-error: true
         run: python stock_sync.py
       - name: Фото в R2
