@@ -46,6 +46,9 @@ def main():
     bucket = env("R2_BUCKET")
     st = {"skus": 0, "uploaded": 0, "reused": 0, "failed": 0, "reasons": {}}
     with db() as con, con.cursor() as cur:
+        if env("SUPPLIER_PHOTO_RIGHTS") == "confirmed":  # права підтверджено для всього джерела
+            cur.execute("update feed_review set photo_rights='confirmed', updated_at=now() where source='supplier' and photo_rights='pending'")
+            con.commit()
         cur.execute(
             "select r.sku, v.photo, v.photos, r.photo_hash from feed_review r join variants v on v.sku=r.sku "
             "where r.photo_rights in ('own','confirmed') and r.status <> 'excluded' and v.is_active and v.photo is not null "
