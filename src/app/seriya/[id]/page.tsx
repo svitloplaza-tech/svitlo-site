@@ -6,16 +6,22 @@ import { db } from "@/lib/supabase";
 import { getKinds, plural, type CatalogModel } from "@/lib/catalog";
 import { describeSeries, type DSeries } from "@/lib/describe";
 import { absImg } from "@/lib/img";
+import { edgeJson } from "@/lib/edgeCache";
 
 export const revalidate = 3600; // сторінка рендериться на запит (ISR для динамічних адрес в OpenNext вважає кеш застарілим щосекунди й писав би в KV на кожен перегляд); дані — з кешу в пам'яті
 type Props = { params: Promise<{ id: string }> };
 
 async function load(id: string) {
   const sid = id.toUpperCase();
-  const { data: s } = await db.from("series").select("*").eq("id", sid).maybeSingle();
-  if (!s) return null;
-  const { data } = await db.from("catalog_models").select("*").eq("series_id", sid).order("sort");
-  const models = (data ?? []) as CatalogModel[];
+  // дані серії — з Cache API Cloudflare на годину (роботи обходять усі серії; без кешу кожен показ = запити до Supabase)
+  const raw = await edgeJson("series:" + sid, 3600, async () => {
+    const { data: s } = await db.from("series").select("*").eq("id", sid).maybeSingle();
+    if (!s) return null;
+    const { data } = await db.from("catalog_models").select("*").eq("series_id", sid).order("sort");
+    return { s, models: (data ?? []) as CatalogModel[] };
+  });
+  if (!raw) return null;
+  const { s, models } = raw;
   const kinds = Object.fromEntries((await getKinds()).map((k) => [k.code, k.name_plural]));
   return { s, models, t: describeSeries(s as NonNullable<DSeries>, models, kinds) };
 }
