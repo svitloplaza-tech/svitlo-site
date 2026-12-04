@@ -1,6 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { img } from "@/lib/img";
 import { db } from "./supabase";
+import { edgeJson } from "./edgeCache";
 
 export type Kind = { code: string; name: string; name_plural: string; slug: string; sort: number };
 export type CatalogModel = {
@@ -88,7 +89,11 @@ async function loadByKind(kind: string): Promise<CatalogModel[]> {
   return out;
 }
 
-export function getModel(slug: string) { return memo("model:" + slug.toLowerCase(), () => loadModel(slug), false); } // лише пам'ять: товарів багато, а записів у KV — 1000/добу
+// пам'ять воркера + Cache API Cloudflare на годину (KV не годиться: товарів багато, а записів у KV — 1000/добу)
+export function getModel(slug: string) {
+  const s = slug.toLowerCase();
+  return memo("model:" + s, () => edgeJson("model:" + s, REVALIDATE, () => loadModel(s)), false);
+}
 async function loadModel(slug: string) {
   const { data: model } = await db.from("models").select("*").eq("slug", slug.toLowerCase()).eq("is_active", true).maybeSingle();
   if (!model) return null;
