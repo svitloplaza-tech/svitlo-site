@@ -16,6 +16,8 @@ const nextConfig: NextConfig = {
       { source: "/about", destination: "/pro-nas", permanent: true },
       { source: "/about-us", destination: "/pro-nas", permanent: true },
       { source: "/shop/:path*", destination: "/katalog", permanent: true },
+      { source: "/360-tur-po-magazynu", destination: "/3d-tur", permanent: true },
+      { source: "/author/:path*", destination: "/", permanent: true },
     ];
   },
 };
