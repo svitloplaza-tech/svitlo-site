@@ -2,6 +2,7 @@ import { unstable_cache } from "next/cache";
 import { img } from "@/lib/img";
 import { db } from "./supabase";
 import { edgeJson } from "./edgeCache";
+import { snapGet } from "./snapshot";
 
 export type Kind = { code: string; name: string; name_plural: string; slug: string; sort: number };
 export type CatalogModel = {
@@ -89,12 +90,19 @@ async function loadByKind(kind: string): Promise<CatalogModel[]> {
   return out;
 }
 
-// пам'ять воркера + Cache API Cloudflare на годину (KV не годиться: товарів багато, а записів у KV — 1000/добу)
+// пам'ять воркера + Cache API Cloudflare на 20 хв + знімок у R2 (KV не годиться: товарів багато, а записів у KV — 1000/добу)
 export function getModel(slug: string) {
   const s = slug.toLowerCase();
-  return memo("model:" + s, () => edgeJson("model:" + s, REVALIDATE, () => loadModel(s)), false);
+  return memo("model:" + s, () => edgeJson("model:" + s, 1200, () => loadModel(s)), false);
 }
 async function loadModel(slug: string) {
+  // спершу знімок у R2 (оновлюється щогодини), Supabase — лише якщо знімка немає
+  const snap = await snapGet<{ model: Model; variants: Variant[] }>("model/" + slug.toLowerCase());
+  if (snap?.model) {
+    const ser = await snapGet<{ s: Record<string, unknown> | null; models: CatalogModel[] }>("series/" + snap.model.series_id);
+    if (ser) return { model: snap.model, variants: snap.variants ?? [], series: ser.s,
+      siblings: (ser.models ?? []).filter((c) => c.code !== snap.model.code).slice(0, 12) };
+  }
   const { data: model } = await db.from("models").select("*").eq("slug", slug.toLowerCase()).eq("is_active", true).maybeSingle();
   if (!model) return null;
   const [{ data: variants }, { data: series }, { data: siblings }] = await Promise.all([
