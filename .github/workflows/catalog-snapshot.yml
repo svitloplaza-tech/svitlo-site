@@ -1,0 +1,37 @@
+# Знімок каталогу в R2 для сторінок товарів і серій (економія egress Supabase).
+# Щогодини вивантажуються лише змінені записи. Після ручних правок цін можна запустити вручну: Actions → catalog-snapshot → Run workflow.
+name: catalog-snapshot
+
+on:
+  schedule:
+    - cron: "20 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: catalog-snapshot
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      FEED_DATABASE_URL: ${{ secrets.FEED_DATABASE_URL }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_BUCKET: ${{ vars.R2_BUCKET }}
+      PYTHONUNBUFFERED: "1"
+    defaults:
+      run:
+        working-directory: scripts/feed
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet "psycopg[binary]" boto3
+      - run: python catalog_snapshot.py

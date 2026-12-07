@@ -7,6 +7,7 @@ import { getKinds, plural, type CatalogModel } from "@/lib/catalog";
 import { describeSeries, type DSeries } from "@/lib/describe";
 import { absImg } from "@/lib/img";
 import { edgeJson } from "@/lib/edgeCache";
+import { snapGet } from "@/lib/snapshot";
 
 export const revalidate = 3600; // сторінка рендериться на запит (ISR для динамічних адрес в OpenNext вважає кеш застарілим щосекунди й писав би в KV на кожен перегляд); дані — з кешу в пам'яті
 type Props = { params: Promise<{ id: string }> };
@@ -14,7 +15,9 @@ type Props = { params: Promise<{ id: string }> };
 async function load(id: string) {
   const sid = id.toUpperCase();
   // дані серії — з Cache API Cloudflare на годину (роботи обходять усі серії; без кешу кожен показ = запити до Supabase)
-  const raw = await edgeJson("series:" + sid, 3600, async () => {
+  const raw = await edgeJson("series:" + sid, 1200, async () => {
+    const snap = await snapGet<{ s: Record<string, unknown> | null; models: CatalogModel[] }>("series/" + sid);
+    if (snap?.s) return { s: snap.s, models: snap.models ?? [] };
     const { data: s } = await db.from("series").select("*").eq("id", sid).maybeSingle();
     if (!s) return null;
     const { data } = await db.from("catalog_models").select("*").eq("series_id", sid).order("sort");
