@@ -80,6 +80,13 @@ export default function Checkout({ pay, showroom }: { pay: Pay; showroom: string
       items: items!.map((i) => ({ sku: i.sku, qty: i.qty })) }) }).catch(() => null);
     const j = r ? await r.json().catch(() => ({})) : {};
     if (!r?.ok || !j.redirect) { setSending(false); setErr(j.error ?? "Немає зв'язку, спробуйте ще раз"); return; }
+    // аналітика: замовлення як подія purchase (GA4 рахує лише за згоди на cookies) + подія Clarity
+    try {
+      window.gtag?.("event", "purchase", { transaction_id: String(j.number), value: j.total, currency: "UAH", transport_type: "beacon",
+        items: items!.map((i) => ({ item_id: i.sku, item_name: i.title, item_variant: i.variant, price: i.price ?? 0, quantity: i.qty })) });
+      window.clarity?.("event", "purchase");
+    } catch {}
+    await new Promise((res) => setTimeout(res, 300));
     writeCart([]);
     location.href = j.redirect;
   };
