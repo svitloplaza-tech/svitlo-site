@@ -45,7 +45,8 @@ export async function generateFeed(stage: number): Promise<{ csv: string; rows: 
       throw new Error(`openai-feed: придатних позицій ${Object.keys(ext).length} проти ${last.eligible} — фід не оновлюємо`);
     // застарілий знімок не блокує: позиції зі старою наявністю самі випадуть за правилом 48 год (і прийде сповіщення з моніторингу)
   }
-  const skus = stageSkus(stage, ext);
+  const prevGood = stage > 2 ? await readJson<{ skus?: string[] }>(bucket, `state/last-good-${stage}.json`) : null;
+  const skus = stageSkus(stage, ext, prevGood?.skus ?? []);
   const picked = await rowsOf<FVariant>("variants", "sku,model_code", "sku", skus);
   const codes = [...new Set(picked.map((v) => v.model_code))];
   const [models, variants] = await Promise.all([
@@ -60,7 +61,7 @@ export async function generateFeed(stage: number): Promise<{ csv: string; rows: 
   if (rows.length < Math.ceil(skus.length * MIN_SHARE)) throw new Error(`openai-feed: лише ${rows.length} з ${skus.length} позицій — фід не оновлюємо`);
   const csv = toCsv(rows);
   if (bucket && stage > 1) {
-    await bucket.put(`state/last-good-${stage}.json`, JSON.stringify({ eligible: Object.keys(ext).length, rows: rows.length, at: new Date().toISOString() })).catch(() => null);
+    await bucket.put(`state/last-good-${stage}.json`, JSON.stringify({ eligible: Object.keys(ext).length, rows: rows.length, at: new Date().toISOString(), skus: rows.map((r) => r.item_id) })).catch(() => null);
     await bucket.put(`state/last-good-${stage}.csv`, csv).catch(() => null); // копія для швидкого відкату
   }
   return { csv, rows: rows.length, selected: skus.length };
