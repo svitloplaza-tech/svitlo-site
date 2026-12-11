@@ -59,7 +59,7 @@ function diverse(max: number, ext: Record<string, ExtItem>, prev: string[], take
     perModel.set(m, (perModel.get(m) ?? 0) + 1); perSeries.set(seriesOf(m), (perSeries.get(seriesOf(m)) ?? 0) + 1); perKind.set(k, (perKind.get(k) ?? 0) + 1);
   };
   // 1) стабільність: позиції попереднього фіда, що й далі придатні
-  for (const s of prev) if (out.length < max && ok(s, PER_MODEL, PER_SERIES)) add(s);
+  for (const s of prev) if (out.length < max && ok(s, PER_MODEL, Infinity)) add(s); // уже опубліковане не виключаємо через ліміт серії
   // 2) за видами: найповніші картки, без повторів моделі
   const byQ = Object.keys(ext).sort((a, b) => (ext[b].q ?? 0) - (ext[a].q ?? 0) || ext[a].p - ext[b].p || a.localeCompare(b));
   for (const [k, share] of Object.entries(KIND_SHARE)) {
