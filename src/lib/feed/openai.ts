@@ -36,7 +36,7 @@ export type ExtItem = { p: number; img: string; extra: string[]; stock_at: strin
 export const STOCK_MAX_AGE_H = 48;
 
 /** Етап 3+: частки видів (решту добирає найповніші картки), ліміти на модель і серію. */
-const KIND_SHARE: Record<string, number> = { L: 0.32, P: 0.26, W: 0.22, O: 0.08, C: 0.07, T: 0.04, F: 0.01 };
+const KIND_SHARE: Record<string, number> = { L: 0.32, P: 0.26, W: 0.22, O: 0.08, C: 0.07, T: 0.04, F: 0.01, R: 0.03, S: 0.03 }; // R, S — поки 0 моделей
 const PER_MODEL = 1;
 const PER_SERIES = 2;
 const modelOf = (sku: string, e: ExtItem) => e.m ?? "SP-" + sku.slice(3).split("-")[0];
@@ -84,7 +84,7 @@ export function stageSkus(stage: number, ext: Record<string, ExtItem>, prev: str
 
 export const BRAND_UNBRANDED = "Без бренду";
 const SELLER = "Svitlo Plaza";
-const KIND: Record<string, string> = { L: "Люстри", P: "Підвісні світильники", W: "Бра", C: "Стельові світильники", T: "Настільні лампи", F: "Торшери", O: "Вуличні світильники" };
+const KIND: Record<string, string> = { L: "Люстри", P: "Підвісні світильники", W: "Бра", C: "Стельові світильники", T: "Настільні лампи", F: "Торшери", O: "Вуличні світильники", R: "Трекові світильники", S: "Споти" };
 const MAX_ADDITIONAL = 4;
 
 export const COLUMNS = [
