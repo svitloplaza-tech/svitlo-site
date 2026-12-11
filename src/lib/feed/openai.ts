@@ -22,9 +22,9 @@ export const FEED_TEST_SKUS = [
 export const FEED_SELECTION: { skus: string[] } = { skus: FEED_TEST_SKUS };
 
 /** Робочий етап фіда. Змінюється ЛИШЕ з погодження власника (явне збільшення обсягу). */
-export const FEED_STAGE = 2;
+export const FEED_STAGE = 3;
 /** Етап для попереднього перегляду /openai-feed-preview.csv (не підключений у Business Hub). */
-export const PREVIEW_STAGE = 3;
+export const PREVIEW_STAGE = 4;
 /** Максимум рядків на етапі: 1 — 30 тестових; 2 — +172 позиції постачальника в наявності; далі — за пріоритетом. */
 export const STAGE_MAX: Record<number, number> = { 1: 30, 2: 202, 3: 500, 4: 1500, 5: 100000, 6: 100000 };
 /** Етап 2: відібрані позиції постачальника в наявності (одна на модель, найповніші характеристики). */
