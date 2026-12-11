@@ -15,12 +15,16 @@ def main():
     s3 = r2()
     with db() as con, con.cursor() as cur:
         cur.execute(
-            "select r.sku, r.priority, r.main_photo_path, coalesce(r.extra_photo_paths, '{}'), r.stock_confirmed_at "
-            "from feed_review r join variants v on v.sku=r.sku "
+            "select r.sku, r.priority, r.main_photo_path, coalesce(r.extra_photo_paths, '{}'), r.stock_confirmed_at, "
+            "v.model_code, m.kind_code, "
+            "(select count(*) from jsonb_object_keys(case when jsonb_typeof(v.specs)='object' then v.specs else '{}'::jsonb end)) "
+            "+ coalesce(cardinality(r.extra_photo_paths), 0) + (case when coalesce(m.description, '') <> '' then 2 else 0 end) "
+            "from feed_review r join variants v on v.sku=r.sku join models m on m.code=v.model_code "
             "where r.source='supplier' and r.status <> 'excluded' and r.photo_rights='confirmed' and r.main_photo_path is not null "
             "and r.stock_state='in_stock' and r.stock_confirmed_at > now() - interval '48 hours' "
-            "and v.is_active and v.price > 0 order by r.priority, r.sku")
-        items = {sku: {"p": pr, "img": img, "extra": list(ex), "stock_at": at.isoformat()} for sku, pr, img, ex, at in cur.fetchall()}
+            "and v.is_active and m.is_active and v.price > 0 order by r.priority, r.sku")
+        items = {sku: {"p": pr, "img": img, "extra": list(ex), "stock_at": at.isoformat(), "m": mc, "k": kc, "q": int(q or 0)}
+                 for sku, pr, img, ex, at, mc, kc, q in cur.fetchall()}
         cur.execute("select count(*) filter (where stock_state='in_stock'), count(*) filter (where photo_rights='confirmed'), "
                     "count(*) filter (where main_photo_path is not null), max(stock_confirmed_at) from feed_review where source='supplier'")
         in_stock, rights, photos, last = cur.fetchone()

@@ -30,17 +30,56 @@ export const STAGE_MAX: Record<number, number> = { 1: 30, 2: 202, 3: 500, 4: 150
 /** Етап 2: відібрані позиції постачальника в наявності (одна на модель, найповніші характеристики). */
 export const STAGE2_SKUS = ["SP-L1136", "SP-L1008-60-BR", "SP-L233.3", "SP-L102.5-160x50-GDWT", "SP-L145.3-CH", "SP-L279.3-10", "SP-L145.4-CH", "SP-L145.2-60-CH", "SP-L279-8", "SP-L330.2-12", "SP-L330-10", "SP-L102.3-120x50-GDWT", "SP-L917-120", "SP-L273.2-80", "SP-L102.4-105-GDWT", "SP-L276-RDGD", "SP-L829-118x91-WTWT", "SP-L828-100-BK", "SP-L787-80", "SP-L234.4-RDGD", "SP-L276.2-RDGD", "SP-L273-120", "SP-L108-60-CHCL", "SP-L276.3-RDGD", "SP-L204-CF", "SP-L780-150", "SP-L102-100-CHWT", "SP-L151.6", "SP-L139.3-10-BKWT", "SP-L102.2-60-CHWT", "SP-L204.3-50-CF", "SP-L145-85x5-CH", "SP-L199.3-GD", "SP-L199-80-GD", "SP-L783-80", "SP-L234.2-RDGD", "SP-L199.2-GD", "SP-L204.2-CF", "SP-L142-60", "SP-L105.2-55x193-BKWT", "SP-L200-48-BKWD", "SP-L1007-150-BK", "SP-L856-10x8-GD", "SP-L135.4-80x60-BK", "SP-L136.3-80x60-GD", "SP-L226-60-GD", "SP-L101.5-60-BR", "SP-L280.3-GD", "SP-L943-120-BK", "SP-L821-6-GD", "SP-L197.4-CF", "SP-L176.2-39", "SP-L222-80-BK", "SP-L176.3-39", "SP-L104.15-80", "SP-L285.2-BK", "SP-L158-60", "SP-L285-60-BK", "SP-L206-60-BR", "SP-L217.2-80-BR", "SP-P1297-2", "SP-P142.2-40", "SP-P1314-40-BK", "SP-P1226-80-WT", "SP-P176-40", "SP-P1236-28-BKRD", "SP-P460.2-1-BR", "SP-P1263-3-BR", "SP-P176.2-40", "SP-P1326-2-BKGR", "SP-P459-10x20-BR", "SP-P1260-1-WT", "SP-P492.2-BK", "SP-P453.3-90-BK", "SP-P188.4-BK", "SP-P1356-22x4", "SP-P1409", "SP-P453.2-90-BK", "SP-P142-60", "SP-P492-BK", "SP-P188.2-BK", "SP-P188-BK", "SP-P464.2-10-GD", "SP-P1332-60-BK", "SP-P1335-10x10", "SP-P348-1", "SP-P1311-BK", "SP-P1240-2-BR", "SP-P1265-6x36-BR", "SP-P278-40-WT", "SP-P459.2-6x30", "SP-P1258-22", "SP-P479-3", "SP-P480-3-BK", "SP-P477.3-BK", "SP-P1294-1-GD", "SP-P1340-1-BK", "SP-P497.2-BK", "SP-P1331-1-GYBK", "SP-P460-3-WT", "SP-W1438", "SP-W1453-68-BR", "SP-W102.2-28x30-GDWT", "SP-W102-30x30-GDWT", "SP-W1466-2-BK", "SP-W1468-80-BK", "SP-W516.3-2-BK", "SP-W516.2-2-BK", "SP-W516-2-BK", "SP-W1540", "SP-W536.2-2-BK", "SP-W536-2-BK", "SP-W1475-1-BK", "SP-W1565-60-BK", "SP-W1452-2-BK", "SP-W540.2-2-WT", "SP-W540-2-WT", "SP-W175.2-BK", "SP-W514-30", "SP-W1446-15-BK", "SP-W1497-8-WT", "SP-W1524-GD", "SP-W1480-42", "SP-W1462-1-BKWT", "SP-W508.2-60-BR", "SP-W526.2-2-BR", "SP-W526-2-WT", "SP-W514.2-30", "SP-W1580-1", "SP-W1602-BK", "SP-W226-GD", "SP-W1601-BK", "SP-W1439-2", "SP-W533-40-GD", "SP-W528-2-WT", "SP-C1156-53", "SP-C443.2", "SP-C443", "SP-C302-WT", "SP-C167-58-BK", "SP-C200-58-WTWD", "SP-C170-50-WTWD", "SP-C1163-25-WT", "SP-C150-50-BK", "SP-C130-62-BKWD", "SP-C438.2-45", "SP-C438-60", "SP-C1162-3", "SP-C1173-50-WT", "SP-C254-GR", "SP-O674.6", "SP-O752.2", "SP-O752", "SP-O1950", "SP-O726", "SP-O707-WT-3000", "SP-O1850-BK", "SP-O1849-WT", "SP-O1871", "SP-O689", "SP-O706.2-4-BR", "SP-O714.2-10", "SP-T561", "SP-T1645-6", "SP-T1635", "SP-T479", "SP-T111-46", "SP-T1640-15x15-GD", "SP-F1674-BK", "SP-F1673-1-CH", "SP-F110-150-BKTX", "SP-F101-150-BK"];
 
-/** Позиції зовнішнього джерела зі знімка R2 (state/feed-state.json): фото на нашому домені й час підтвердження наявності. */
-export type ExtItem = { p: number; img: string; extra: string[]; stock_at: string };
+/** Позиції зовнішнього джерела зі знімка R2 (state/feed-state.json): фото на нашому домені й час підтвердження наявності.
+ *  m — модель, k — вид, q — повнота картки (характеристики + фото); можуть бути відсутні у старому знімку. */
+export type ExtItem = { p: number; img: string; extra: string[]; stock_at: string; m?: string; k?: string; q?: number };
 export const STOCK_MAX_AGE_H = 48;
 
-/** Які SKU потрапляють у фід на етапі stage. ext — придатні позиції джерела (уже з підтвердженими правами, фото і свіжою наявністю). */
-export function stageSkus(stage: number, ext: Record<string, ExtItem>): string[] {
+/** Етап 3+: частки видів (решту добирає найповніші картки), ліміти на модель і серію. */
+const KIND_SHARE: Record<string, number> = { L: 0.32, P: 0.26, W: 0.22, O: 0.08, C: 0.07, T: 0.04, F: 0.01 };
+const PER_MODEL = 1;
+const PER_SERIES = 2;
+const modelOf = (sku: string, e: ExtItem) => e.m ?? "SP-" + sku.slice(3).split("-")[0];
+const seriesOf = (model: string) => model.split(".")[0];
+const kindOf = (sku: string, e: ExtItem) => e.k ?? sku.charAt(3);
+
+/** Добір для етапу 3+: спершу позиції попереднього фіда (стабільність), далі — за видами з частками і найповнішими картками,
+ *  не більше PER_MODEL варіантів на модель і PER_SERIES на серію. Критерії не знижуються: якщо придатних менше — фід менший. */
+function diverse(max: number, ext: Record<string, ExtItem>, prev: string[], taken: Set<string>): string[] {
+  const out: string[] = [];
+  const perModel = new Map<string, number>(), perSeries = new Map<string, number>(), perKind = new Map<string, number>();
+  const ok = (sku: string, capM: number, capS: number) => {
+    const e = ext[sku]; if (!e || taken.has(sku)) return false;
+    const m = modelOf(sku, e);
+    return (perModel.get(m) ?? 0) < capM && (perSeries.get(seriesOf(m)) ?? 0) < capS;
+  };
+  const add = (sku: string) => {
+    const e = ext[sku], m = modelOf(sku, e), k = kindOf(sku, e);
+    taken.add(sku); out.push(sku);
+    perModel.set(m, (perModel.get(m) ?? 0) + 1); perSeries.set(seriesOf(m), (perSeries.get(seriesOf(m)) ?? 0) + 1); perKind.set(k, (perKind.get(k) ?? 0) + 1);
+  };
+  // 1) стабільність: позиції попереднього фіда, що й далі придатні
+  for (const s of prev) if (out.length < max && ok(s, PER_MODEL, PER_SERIES)) add(s);
+  // 2) за видами: найповніші картки, без повторів моделі
+  const byQ = Object.keys(ext).sort((a, b) => (ext[b].q ?? 0) - (ext[a].q ?? 0) || ext[a].p - ext[b].p || a.localeCompare(b));
+  for (const [k, share] of Object.entries(KIND_SHARE)) {
+    const quota = Math.round(max * share);
+    for (const s of byQ) { if (out.length >= max || (perKind.get(k) ?? 0) >= quota) break; if (kindOf(s, ext[s]) === k && ok(s, PER_MODEL, PER_SERIES)) add(s); }
+  }
+  // 3) решта місць — найповніші картки будь-якого виду (спершу нові моделі, потім другий варіант моделі)
+  for (const capM of [PER_MODEL, PER_MODEL + 1]) for (const s of byQ) { if (out.length >= max) break; if (ok(s, capM, PER_SERIES + capM - 1)) add(s); }
+  return out;
+}
+
+/** Які SKU потрапляють у фід на етапі stage. ext — придатні позиції джерела (уже з підтвердженими правами, фото і свіжою наявністю).
+ *  prev — SKU попередньої вдалої версії цього етапу (для мінімальної ротації). */
+export function stageSkus(stage: number, ext: Record<string, ExtItem>, prev: string[] = []): string[] {
   const base = [...FEED_TEST_SKUS];
   if (stage <= 1) return base;
   const max = STAGE_MAX[stage] ?? STAGE_MAX[1];
-  const pool = stage === 2 ? STAGE2_SKUS.filter((s) => ext[s]) : Object.keys(ext).sort((a, b) => ext[a].p - ext[b].p || a.localeCompare(b));
-  return [...base, ...pool].slice(0, max);
+  if (stage === 2) return [...base, ...STAGE2_SKUS.filter((s) => ext[s])].slice(0, max);
+  const sticky = prev.length ? prev : STAGE2_SKUS; // перший запуск етапу 3 — зберігаємо все з етапу 2
+  return [...base, ...diverse(max - base.length, ext, sticky, new Set(base))];
 }
 
 export const BRAND_UNBRANDED = "Без бренду";
