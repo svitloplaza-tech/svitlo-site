@@ -2,12 +2,16 @@ import { db } from "@/lib/supabase";
 import { cardPhoto } from "@/lib/catalog";
 import { absImg, SITE } from "@/lib/img";
 import { describeModel, type DModel, type DSeries, type DVariant } from "@/lib/describe";
+import { feedBucket } from "@/lib/feed/generate";
+import { STOCK_MAX_AGE_H, type ExtItem } from "@/lib/feed/openai";
+import { MERCHANT_LINEF_SKUS } from "@/lib/feed/merchant-linef";
 
 // Фід товарів для Google Merchant Center (безкоштовні оголошення, «Покупки», Google Lens): /merchant.xml.
 // Кожен артикул з ціною — окремий товар; варіанти однієї моделі пов'язані item_group_id. «За запитом» (без ціни) не додаємо.
 // 23.11 (Merchant Center «Спотворення фактів»): фото з linef.com.ua у фід НЕ передаємо — товари лише з такими фото не потрапляють у фід
 // (на сайті все без змін). «Доступний для замовлення» → backorder з датою, а не in_stock.
-export const revalidate = 3600;
+// 14.12: партія 1 товарів LineF (src/lib/feed/merchant-linef.ts) — фото й свіжість наявності зі знімка R2, тому маршрут динамічний.
+export const dynamic = "force-dynamic";
 
 type Row = Record<string, unknown>;
 async function all(table: string, cols: string, build: (q: ReturnType<typeof db.from>) => unknown = (q) => q) {
@@ -42,6 +46,19 @@ export async function GET() {
   const V = new Map<string, Row[]>();
   for (const v of variants) (V.get(v.model_code as string) ?? V.set(v.model_code as string, []).get(v.model_code as string)!).push(v);
 
+  // знімок джерела (R2, пише GitHub Actions щодня): фото постачальника на нашому домені + час підтвердження наявності
+  let ext: Record<string, ExtItem> = {};
+  try {
+    const b = await feedBucket();
+    const o = b ? await b.get("state/feed-state.json") : null;
+    if (o) ext = (JSON.parse(await o.text()) as { items?: Record<string, ExtItem> }).items ?? {};
+  } catch { /* без знімка товари LineF просто не йдуть у фід */ }
+  const freshExt = (sku: string) => {
+    const e = ext[sku];
+    if (!e?.img) return null;
+    const age = (Date.now() - Date.parse(e.stock_at)) / 36e5;
+    return age >= 0 && age <= STOCK_MAX_AGE_H ? e : null;
+  };
   const backDate = new Date(Date.now() + ORDER_DAYS * 864e5).toISOString().slice(0, 10) + "T00:00+0200";
   const items: string[] = [];
   for (const m of models) {
@@ -56,10 +73,15 @@ export async function GET() {
     const ai = ((m.photos_ai_exact as string[]) ?? []).map(full);
     const extra = [full(m.photo_interior as string), full(m.photo as string)];
     for (const v of vs) {
-      const main = full(v.photo as string) ?? full(m.photo as string) ?? (cardPhoto(m.photo as string) ? full(m.photo as string) : null);
+      // партія LineF: лише зі свіжим знімком, головне фото — копія на нашому домені
+      const lf = MERCHANT_LINEF_SKUS.has(v.sku as string) ? freshExt(v.sku as string) : null;
+      const main = lf ? SITE + lf.img
+        : full(v.photo as string) ?? full(m.photo as string) ?? (cardPhoto(m.photo as string) ? full(m.photo as string) : null);
       if (!main) continue;
-      const add = [...new Set([...ai, ...((v.photos as string[]) ?? []).map(full), ...extra].filter((u): u is string => !!u && u !== main))].slice(0, 5);
-      const avail = !v.in_stock ? "out_of_stock" : v.availability === "Доступний для замовлення" ? "backorder" : "in_stock";
+      const lfExtra = lf ? (lf.extra ?? []).map((p) => SITE + p) : [];
+      const add = [...new Set([...ai, ...((v.photos as string[]) ?? []).map(full), ...extra, ...lfExtra].filter((u): u is string => !!u && u !== main))].slice(0, 5);
+      const avail = lf ? (v.in_stock && v.availability === "В наявності" ? "in_stock" : "out_of_stock")
+        : !v.in_stock ? "out_of_stock" : v.availability === "Доступний для замовлення" ? "backorder" : "in_stock";
       const parts = [v.size, v.color].filter(Boolean).join(", ");
       const title = cut(`${m.title} ${m.code}${parts ? `, ${parts}` : ""}`, 150);
       const price = v.price as number, old = v.old_price as number | null;
