@@ -9,7 +9,7 @@ import { LOGO } from "@/lib/brand";
 
 const KINDS = [
   ["L", "Люстри", "lyustry"], ["P", "Підвісні", "pidvisni"], ["W", "Бра", "bra"], ["C", "Стельові", "stelovi"],
-  ["T", "Настільні", "nastilni"], ["F", "Торшери", "torshery"], ["O", "Вуличні", "vulychni"],
+  ["T", "Настільні", "nastilni"], ["F", "Торшери", "torshery"], ["O", "Вуличні", "vulychni"], ["Z", "Смарт освітлення", "smart-osvitlennia"],
 ];
 
 const PHONE = "+380983836014";
